@@ -1,0 +1,5 @@
+bin/
+data/
+frontend/node_modules/
+frontend/dist/
+backend/internal/api/static
