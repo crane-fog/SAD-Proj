@@ -327,6 +327,34 @@ math: mathjax
 
 ---
 
+## 运维 Agent 设计
+
+<img class="diagram" src="assets/safety_and_memory.png" style="max-height: 245px;" alt="分层安全门及记忆闭环流程图">
+
+<div class="columns compact" style="margin-top: 0.4em;">
+<div class="card">
+
+### 运行边界
+
+- **会话**：自动诊断、重规划、三模式对话共用 ReAct 循环
+- **工具**：记忆检索、只读命令、方案提案三项工具
+- **执行约束**：最大轮次、全局并发、命令超时、输出截断
+- **长期记忆**：通过记忆检索工具按需检索历史经验，新经验经人工审核后生效
+
+</div>
+<div class="card">
+
+### 安全护栏
+
+- **分层审查**：AST 解析黑名单拦截破坏性命令 + 独立模型判断命令语义
+- **脱敏**：远端输出先脱敏再入上下文
+- **审批执行**：人工审批修复草案，执行并复查
+
+</div>
+</div>
+
+---
+
 <!-- _class: lead -->
 
 # 二、设计演进
@@ -430,41 +458,11 @@ math: mathjax
 
 <!-- _class: lead -->
 
-# 五、智能体实践
+# 五、AI 编程实践
 
 ---
 
-<!-- header: 五、智能体实践 -->
-
-## 运维 Agent 设计
-
-<img class="diagram" src="assets/safety_and_memory.png" style="max-height: 245px;" alt="分层安全门及记忆闭环流程图">
-
-<div class="columns compact" style="margin-top: 0.4em;">
-<div class="card">
-
-### 运行边界
-
-- **会话**：自动诊断、重规划、三模式对话共用 ReAct 循环
-- **工具**：记忆检索、只读命令、方案提案三项工具
-- **执行约束**：最大轮次、全局并发、命令超时、输出截断
-- **长期记忆**：通过记忆检索工具按需检索历史经验，新经验经人工审核后生效
-
-</div>
-<div class="card">
-
-### 安全护栏
-
-- **分层审查**：AST 解析黑名单拦截破坏性命令 + 独立模型判断命令语义
-- **脱敏**：远端输出先脱敏再入上下文
-- **审批执行**：人工审批修复草案，执行并复查
-
-</div>
-</div>
-
----
-
-## AI 编程实践
+<!-- header: 五、AI 编程实践 -->
 
 **契约约束**：以 OpenAPI 接口文档、SQL Schema 作为契约，约束并行开发
 
