@@ -1,0 +1,46 @@
+%%{init: {'flowchart': {'wrappingWidth': 240}}}%%
+flowchart LR
+    subgraph Source["命令来源分级"]
+        direction TB
+        S1["内置五类探针<br/>参数白名单校验"]
+        S2["Agent 动态取证<br/>只读排查命令"]
+        S3["修复计划动作<br/>变更候选步骤"]
+    end
+
+    subgraph Gate["分层安全门"]
+        direction TB
+        G1["参数化模板直出<br/>不经模型裁决"]
+        G2["Layer 1: Shell AST 解析<br/>破坏性 / 混淆 / 异常即拒"]
+        G3["Layer 2: 独立审查模型<br/>语义只读判定（Fail-Closed）"]
+        G4["人工终审（HITL）<br/>批准执行 / 附约束驳回"]
+    end
+
+    subgraph Exec["执行与记忆闭环"]
+        direction TB
+        E1["安全只读执行<br/>输出本地脱敏"]
+        E2["预检 → DispatchIntent → 执行<br/>Fail-Fast / 超时持久隔离"]
+        E3["复查恢复 → 待审草案<br/>人审后新增 / 复用 / 替换 / 丢弃"]
+    end
+
+    S1 --> G1 --> E1
+    S2 --> G2
+    G2 -- "通过" --> G3
+    G3 -- "READ_ONLY" --> E1
+    S3 --> G2
+    G2 -- "逐条静态通过" --> G4
+    G4 -- "批准" --> E2 --> E3
+    G4 -- "附约束驳回" --> S2
+
+    style Source fill:#f8fafc,stroke:#64748b,stroke-width:1.2px,color:#1e293b
+    style Gate fill:#fff5f5,stroke:#c53030,stroke-width:1.5px,color:#742a2a
+    style Exec fill:#f0fdf4,stroke:#15803d,stroke-width:1.5px,color:#14532d
+
+    classDef src fill:#e8f4fd,stroke:#2b6cb0,stroke-width:1.2px,color:#1a365d
+    classDef gate fill:#ffffff,stroke:#c53030,stroke-width:1.2px,color:#742a2a
+    classDef human fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+    classDef exec fill:#ffffff,stroke:#15803d,stroke-width:1.2px,color:#14532d
+
+    class S1,S2,S3 src
+    class G1,G2,G3 gate
+    class G4 human
+    class E1,E2,E3 exec
